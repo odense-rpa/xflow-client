@@ -4,6 +4,8 @@ import json
 
 from urllib.parse import urljoin
 
+BASE_URL_TEMPLATE = "https://api.{instance}.xflow.dk/"
+
 def _format_json(data: dict) -> str:
     """Format JSON data for logging.
     :param data: The JSON data to format.
@@ -14,10 +16,11 @@ def _format_json(data: dict) -> str:
 class XFlowClient:
     api: dict
 
-    def __init__(self, instance: str, token: str):
+    def __init__(self, instance: str, token: str, base_url: str = BASE_URL_TEMPLATE):
         """Initialize the XFlowClient with the instance URL and token.
         :param instance: The base URL of the XFlow instance.
         :param token: The authentication token for the XFlow instance.
+        :param base_url: Overrides the default base_url="https://api.{instance}.xflow.dk/". Be sure to include {instance} in the provided override url.
         """
 
         if not instance:
@@ -26,7 +29,7 @@ class XFlowClient:
         self.headers = {
             "publicApiToken": f"{token}"            
         }
-        self.base_url = f"https://api.{instance}.xflow.dk/"
+        self.base_url = base_url.format(instance=instance)
 
         self.logger = logging.getLogger(__name__)
         logging.getLogger("httpx").setLevel(logging.WARNING)
